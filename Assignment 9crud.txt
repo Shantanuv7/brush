@@ -1,0 +1,86 @@
+use college
+
+db.Articles.insertMany([
+{
+   Title: "AI Basics",
+   Content: "Introduction to AI",
+   Author: "Sharma",
+   Author_age: 45,
+   Dop: new Date("2026-05-01"),
+   Category: "IT",
+   Comment: [
+      {Name: "Rahul", Remarks: "Good"},
+      {Name: "Amit", Remarks: "Nice"}
+   ]
+},
+{
+   Title: "Politics Today",
+   Content: "News on politics",
+   Author: "Verma",
+   Author_age: 50,
+   Dop: new Date("2026-05-02"),
+   Category: "Politics",
+   Comment: [
+      {Name: "Neha", Remarks: "Informative"}
+   ]
+}
+])
+
+db.Articles.findOne()
+
+db.Articles.findOne({Author:"Sharma"})
+
+db.Articles.updateOne(
+   {Title:"AI Basics","Comment.Name":"Rahul"},
+   {$set:{"Comment.$.Remarks":"Excellent"}}
+)
+
+db.Articles.save({
+   _id:1,
+   Title:"DBMS",
+   Author:"Sharma"
+})
+
+db.Articles.save({
+   Title:"Networks",
+   Author:"Amit"
+})
+
+db.Articles.save({
+   _id:1,
+   Title:"Advanced DBMS",
+   Author:"Sharma"
+})
+
+db.Articles.updateOne(
+   {Title:"AI Basics"},
+   {$push:{Comment:{Name:"Karan",Remarks:"Very Good"}}}
+)
+
+db.Articles.updateMany(
+   {Category:"IT"},
+   {$set:{Category:"Information Technology"}}
+)
+
+db.Articles.updateOne(
+   {Author:"Sharma"},
+   {$set:{Dop:new Date("2026-06-01")}}
+)
+
+db.Articles.replaceOne(
+   {Title:"Cloud"},
+   {
+      Title:"Cloud",
+      Content:"Cloud Computing",
+      Author:"Raj"
+   },
+   {upsert:true}
+)
+
+db.Articles.find({Author_age:{$gt:40}})
+
+db.Articles.find({Author_age:{$gte:40,$lte:80}})
+
+db.Articles.deleteOne({Author:"Sharma"})
+
+db.Articles.deleteMany({Category:"Politics"})

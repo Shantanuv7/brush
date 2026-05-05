@@ -1,0 +1,78 @@
+CREATE DATABASE library_db;
+USE library_db;
+
+CREATE TABLE Book (
+    Book_ID INT PRIMARY KEY,
+    Book_Name VARCHAR(100),
+    Author VARCHAR(50),
+    Price INT,
+    Category VARCHAR(50)
+);
+
+INSERT INTO Book VALUES
+(1,'Data Structures','Sahil',500,'Programming'),
+(2,'Database Systems','Ravi',600,'Education'),
+(3,'Digital Logic','Amit',400,'Education'),
+(4,'C Programming','Karan',300,'Programming'),
+(5,'Math Basics','Neha',200,'Education');
+
+SELECT * FROM Book;
+
+UPDATE Book
+SET Price = Price + (Price * 0.10)
+WHERE Category = 'Programming';
+
+DELETE FROM Book
+WHERE Price < 300;
+
+SELECT Book_Name, Price, Price + 50 AS New_Price FROM Book;
+
+SELECT * FROM Book
+WHERE Category = 'Education' AND Price > 300;
+
+SELECT * FROM Book WHERE Book_Name LIKE 'D%';
+
+SELECT UPPER(Book_Name), LOWER(Author) FROM Book;
+
+SELECT Book_Name, LENGTH(Book_Name) FROM Book;
+
+SELECT SUBSTRING(Book_Name,1,5) FROM Book;
+
+CREATE TABLE Issued_Book (Book_Name VARCHAR(100));
+
+INSERT INTO Issued_Book VALUES
+('Data Structures'),
+('Math Basics');
+
+SELECT Book_Name FROM Book
+UNION
+SELECT Book_Name FROM Issued_Book;
+
+SELECT Book_Name FROM Book
+WHERE Book_Name IN (SELECT Book_Name FROM Issued_Book);
+
+CREATE USER 'user1'@'localhost' IDENTIFIED BY 'pass123';
+
+GRANT SELECT, UPDATE
+ON library_db.Book
+TO 'user1'@'localhost';
+
+REVOKE UPDATE
+ON library_db.Book
+FROM 'user1'@'localhost';
+
+START TRANSACTION;
+
+UPDATE Book
+SET Price = Price + 100
+WHERE Book_ID = 1;
+
+SAVEPOINT sp1;
+
+UPDATE Book
+SET Price = Price + 200
+WHERE Book_ID = 2;
+
+ROLLBACK TO sp1;
+
+COMMIT;

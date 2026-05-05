@@ -1,0 +1,97 @@
+CREATE DATABASE library_db;
+USE library_db;
+
+CREATE TABLE Book (
+    Book_ID INT PRIMARY KEY,
+    Book_Name VARCHAR(50),
+    Author VARCHAR(50),
+    Copies INT
+);
+
+CREATE TABLE Issue (
+    Issue_ID INT PRIMARY KEY,
+    Book_ID INT,
+    Quantity INT,
+    FOREIGN KEY (Book_ID) REFERENCES Book(Book_ID)
+);
+
+CREATE TABLE Book_Audit (
+    Book_ID INT,
+    Book_Name VARCHAR(50),
+    Copies INT,
+    Action_Type VARCHAR(20)
+);
+
+INSERT INTO Book VALUES
+(1,'DBMS','Sahil',10),
+(2,'OS','Ravi',5);
+
+DELIMITER $$
+
+CREATE TRIGGER before_update_book
+BEFORE UPDATE ON Book
+FOR EACH ROW
+BEGIN
+    INSERT INTO Book_Audit
+    VALUES (OLD.Book_ID, OLD.Book_Name, OLD.Copies, 'UPDATE');
+END $$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE TRIGGER before_delete_book
+BEFORE DELETE ON Book
+FOR EACH ROW
+BEGIN
+    INSERT INTO Book_Audit
+    VALUES (OLD.Book_ID, OLD.Book_Name, OLD.Copies, 'DELETE');
+END $$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE TRIGGER check_copies
+BEFORE INSERT ON Issue
+FOR EACH ROW
+BEGIN
+    DECLARE available INT;
+
+    SELECT Copies INTO available
+    FROM Book
+    WHERE Book_ID = NEW.Book_ID;
+
+    IF NEW.Quantity > available THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Not enough copies available';
+    END IF;
+END $$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE TRIGGER after_issue
+AFTER INSERT ON Issue
+FOR EACH ROW
+BEGIN
+    UPDATE Book
+    SET Copies = Copies - NEW.Quantity
+    WHERE Book_ID = NEW.Book_ID;
+END $$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE TRIGGER after_return
+AFTER DELETE ON Issue
+FOR EACH ROW
+BEGIN
+    UPDATE Book
+    SET Copies = Copies + OLD.Quantity
+    WHERE Book_ID = OLD.Book_ID;
+END $$
+
+DELIMITER ;

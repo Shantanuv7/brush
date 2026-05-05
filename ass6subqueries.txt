@@ -1,0 +1,88 @@
+CREATE DATABASE shop_db;
+USE shop_db;
+
+CREATE TABLE Customer (
+    Customer_ID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    City VARCHAR(50)
+);
+
+CREATE TABLE Product (
+    Product_ID INT PRIMARY KEY,
+    Product_Name VARCHAR(50),
+    Price INT
+);
+
+CREATE TABLE Orders (
+    Order_ID INT PRIMARY KEY,
+    Customer_ID INT,
+    Product_ID INT,
+    FOREIGN KEY (Customer_ID) REFERENCES Customer(Customer_ID),
+    FOREIGN KEY (Product_ID) REFERENCES Product(Product_ID)
+);
+
+INSERT INTO Customer VALUES
+(1,'Aman','Pune'),
+(2,'Rahul','Mumbai'),
+(3,'Karan',NULL),
+(4,'Neha','Delhi');
+
+INSERT INTO Product VALUES
+(101,'Laptop',50000),
+(102,'Phone',20000),
+(103,'Tablet',15000),
+(104,'Monitor',10000);
+
+INSERT INTO Orders VALUES
+(1,1,101),
+(2,2,102),
+(3,1,103);
+
+SELECT Name FROM Customer
+WHERE Customer_ID IN (SELECT Customer_ID FROM Orders);
+
+SELECT Name FROM Customer
+WHERE Customer_ID NOT IN (SELECT Customer_ID FROM Orders);
+
+SELECT Product_Name FROM Product
+WHERE Price = (SELECT MAX(Price) FROM Product);
+
+SELECT Product_Name FROM Product
+WHERE Price > (SELECT AVG(Price) FROM Product);
+
+SELECT Name FROM Customer
+WHERE Customer_ID IN
+(SELECT Customer_ID FROM Orders WHERE Product_ID = 101);
+
+SELECT Product_Name FROM Product
+WHERE Price < ALL
+(SELECT Price FROM Product
+WHERE Product_ID IN
+(SELECT Product_ID FROM Orders WHERE Customer_ID = 1));
+
+SELECT Product_Name FROM Product
+WHERE Product_ID NOT IN
+(SELECT Product_ID FROM Orders);
+
+SELECT Name FROM Customer WHERE City IS NULL;
+
+SELECT Product_Name FROM Product WHERE Price IS NOT NULL;
+
+SELECT Product_Name FROM Product
+WHERE Price > ANY
+(SELECT Price FROM Product
+WHERE Product_ID IN
+(SELECT Product_ID FROM Orders WHERE Customer_ID = 1));
+
+SELECT Name FROM Customer
+WHERE Customer_ID IN
+(
+SELECT Customer_ID FROM Orders
+WHERE Product_ID IN
+(
+SELECT Product_ID FROM Product WHERE Price > 20000
+)
+);
+
+SELECT Product_Name FROM Product
+WHERE Price < (SELECT AVG(Price) FROM Product);

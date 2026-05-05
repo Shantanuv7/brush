@@ -1,0 +1,48 @@
+CREATE DATABASE Student_Result_DB;
+USE Student_Result_DB;
+
+CREATE TABLE Student_Result (
+    Student_ID INT,
+    Student_Name VARCHAR(50),
+    Subject VARCHAR(50),
+    Marks INT,
+    Department VARCHAR(50)
+);
+
+INSERT INTO Student_Result VALUES
+(1,'Aman','Math',85,'IT'),
+(2,'Rahul','Math',78,'IT'),
+(3,'Karan','Math',90,'CS'),
+(4,'Neha','Science',88,'CS'),
+(5,'Sita','Science',76,'IT'),
+(6,'Arjun','Science',92,'CS'),
+(7,'Riya','English',70,'IT'),
+(8,'Meena','English',82,'CS'),
+(9,'Raj','English',88,'CS'),
+(10,'Ankit','Math',95,'IT');
+
+SELECT Department, COUNT(*) FROM Student_Result GROUP BY Department;
+
+SELECT Subject, AVG(Marks) FROM Student_Result GROUP BY Subject;
+
+SELECT Subject, MAX(Marks) FROM Student_Result GROUP BY Subject;
+
+SELECT Subject, MIN(Marks) FROM Student_Result GROUP BY Subject;
+
+SELECT Department, SUM(Marks) FROM Student_Result GROUP BY Department;
+
+SELECT Subject, COUNT(*) FROM Student_Result GROUP BY Subject;
+
+SELECT Department, AVG(Marks) FROM Student_Result GROUP BY Department HAVING AVG(Marks) > 80;
+
+SELECT Subject, COUNT(*) FROM Student_Result GROUP BY Subject HAVING COUNT(*) > 3;
+
+SELECT Department, AVG(Marks) FROM Student_Result WHERE Marks > 70 GROUP BY Department;
+
+SELECT Department, MAX(Marks) FROM Student_Result GROUP BY Department;
+
+SELECT Department, MIN(Marks) FROM Student_Result GROUP BY Department;
+
+SELECT Department, SUM(Marks) FROM Student_Result GROUP BY Department HAVING SUM(Marks) > 400;
+
+SELECT Subject, AVG(Marks) FROM Student_Result GROUP BY Subject HAVING AVG(Marks) > 80;

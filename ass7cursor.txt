@@ -1,0 +1,90 @@
+CREATE DATABASE company_db;
+USE company_db;
+
+CREATE TABLE Employee (
+    Emp_ID INT PRIMARY KEY,
+    Name VARCHAR(50),
+    Salary INT,
+    Bonus INT
+);
+
+INSERT INTO Employee VALUES
+(1,'Karan',5000,NULL),
+(2,'Arjun',10000,NULL),
+(3,'Ram',15000,NULL);
+
+DELIMITER $$
+
+CREATE PROCEDURE CalculateBonus()
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE emp_id INT;
+    DECLARE emp_salary INT;
+
+    DECLARE emp_cursor CURSOR FOR 
+    SELECT Emp_ID, Salary FROM Employee;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    OPEN emp_cursor;
+
+    read_loop: LOOP
+        FETCH emp_cursor INTO emp_id, emp_salary;
+
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        UPDATE Employee
+        SET Bonus = emp_salary * 0.10
+        WHERE Emp_ID = emp_id;
+
+    END LOOP;
+
+    CLOSE emp_cursor;
+
+END $$
+
+DELIMITER ;
+
+CALL CalculateBonus();
+
+DELIMITER $$
+
+CREATE FUNCTION CountHighSalary(limit_salary INT)
+RETURNS INT
+DETERMINISTIC
+BEGIN
+    DECLARE done INT DEFAULT 0;
+    DECLARE emp_salary INT;
+    DECLARE count_emp INT DEFAULT 0;
+
+    DECLARE emp_cursor CURSOR FOR 
+    SELECT Salary FROM Employee;
+
+    DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
+
+    OPEN emp_cursor;
+
+    read_loop: LOOP
+        FETCH emp_cursor INTO emp_salary;
+
+        IF done THEN
+            LEAVE read_loop;
+        END IF;
+
+        IF emp_salary > limit_salary THEN
+            SET count_emp = count_emp + 1;
+        END IF;
+
+    END LOOP;
+
+    CLOSE emp_cursor;
+
+    RETURN count_emp;
+
+END $$
+
+DELIMITER ;
+
+SELECT CountHighSalary(8000);
